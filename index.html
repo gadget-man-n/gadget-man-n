@@ -259,6 +259,25 @@ img{display:block}
 /* ---------- 商品カード ---------- */
 .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; transition:opacity .16s}
 .grid.out{opacity:0}
+.campaign{grid-column:1 / -1; padding:18px; min-width:0; border-radius:26px}
+.campaign-heading{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:14px}
+.campaign-heading h3{font-size:17px; line-height:1.5; margin:0; overflow-wrap:anywhere}
+.campaign-heading small{font-size:12px; color:var(--ink-2)}
+.campaign-members{display:grid; grid-template-columns:repeat(var(--members),minmax(0,1fr)); gap:10px}
+.campaign-member{min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px}
+.campaign-member img{width:100%; max-width:140px; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
+.campaign-member .btn{width:100%; min-width:0; padding:8px 4px; min-height:44px; font-size:12px; gap:4px}
+.campaign-member .btn svg{width:14px; flex-shrink:0}
+.campaign-preview-image{position:relative; width:100%; max-width:140px; aspect-ratio:1; overflow:hidden; border-radius:16px; background:#e4e7eb}
+.campaign-preview-image img{display:block; filter:grayscale(1); opacity:.4}
+.campaign-preview-image::after{content:""; position:absolute; inset:0; background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(66,73,84,.2) 7px 9px); pointer-events:none}
+.campaign-member .campaign-pending{background:#e4e7eb; color:#454d5a; box-shadow:none; cursor:default; text-align:center; line-height:1.5}
+.campaign .buy{grid-template-columns:repeat(2,minmax(0,1fr))}
+.campaign .buy .btn{min-width:0; padding:10px 6px; font-size:13px}
+.campaign .s-coupon{margin-top:14px}
+.campaign .s-coupon-head{flex-wrap:wrap}
+@media (max-width:599px){.campaign-members.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:800px){.campaign{grid-column:span 2}}
 .card{display:flex; flex-direction:column; gap:6px; padding:7px 7px 12px; border:0; border-radius:26px; text-align:left; min-width:0}
 .thumb{position:relative; display:block; aspect-ratio:1; border-radius:20px; background:#fff; overflow:hidden}
 .thumb img{width:100%; height:100%; object-fit:contain; opacity:0; transform:scale(1.08); transition:opacity .5s, transform .9s var(--out)}
@@ -745,7 +764,44 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
 <script>
       // ===== 商品データ（スプシ「動画制作関連」が正本。書き方はAGENTS.mdのとおり） =====
       // shareId は公開済みの商品URLです。商品名・画像・並び順を変えても変更しないでください。
+      const CAMPAIGNS = [{"id": "ugreen-black-friday-2026", "title": "UGREEN Black Friday 4日連続", "maxItems": 4, "links": [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}], "coupon": "5%OFF専用クーポン／2026年12月27日まで利用可能", "couponCode": "UG261112", "couponExpires": "2026-12-27T23:59:59+09:00", "members": [{"videoNo": "No.54", "videoGroupName": "-", "name": "UGREEN モバイルバッテリー Air 10000mAh モバイルバッテリー Qi2 25W", "postedAt": "2026-11-27"}, {"videoNo": "No.55", "videoGroupName": "-", "name": "UGREEN 紛失防止タグ FineTrack Slim Duo 2", "postedAt": "2026-11-28"}, {"videoNo": "No.56", "videoGroupName": "-", "name": "UGREEN イヤカフ型イヤホン ClipBuds Pro 2", "postedAt": "2026-11-29"}, {"videoNo": "No.53", "videoGroupName": "-", "name": "UGREEN 3-in-1充電ステーション MagFlow Pro 3-in-1 マグネット式ワイヤレス充電器 25W（スタンド式）", "postedAt": "2026-11-30", "previewShareId": "ugreen-magflow-pro"}]}];
       const items = [
+        {
+          name: "UGREEN イヤカフ型イヤホン ClipBuds Pro 2",
+          shareId: "sheet-6800146fe179bdfa6e639800",
+          videoGroupId: "video-56",
+          campaignId: "ugreen-black-friday-2026",
+          category: "earphone",
+          categories: ["earphone", "coupon"],
+          icon: "U",
+          postedAt: "2026-11-29",
+          desc: "片耳約6gの軽いイヤーカフ型で、Hi-Res・LDAC対応の音質と、強風の中でも声を拾う4マイク通話に対応したオープンイヤーイヤホン。",
+          coupon: "5%OFF専用クーポンコード\n2026/12/27まで利用可能\nクーポンコード：UG261112",
+          couponActive: true,
+          couponExpires: "2026-12-27T23:59:59+09:00",
+          badgeType: "coupon",
+          links: [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}],
+          thumbnail: "thumbnails/auto-6800146fe179bdfa-bd5090e0c5b6784f.jpg",
+          youtube: "https://youtube.com/shorts/Y_vU4H42rao",
+        },
+        {
+          name: "UGREEN 紛失防止タグ FineTrack Slim Duo 2",
+          shareId: "sheet-b2bca87df7dbd03bb837e818",
+          videoGroupId: "video-55",
+          campaignId: "ugreen-black-friday-2026",
+          category: "other",
+          categories: ["other", "coupon"],
+          icon: "U",
+          postedAt: "2026-11-28",
+          desc: "厚さ1.9mmのカード型で財布に入れたまま持ち歩け、Appleの「探す」とGoogleの「Find Hub」の両方に対応した紛失防止タグ。",
+          coupon: "5%OFF専用クーポンコード\n2026/12/27まで利用可能\nクーポンコード：UG261112",
+          couponActive: true,
+          couponExpires: "2026-12-27T23:59:59+09:00",
+          badgeType: "coupon",
+          links: [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}],
+          thumbnail: "thumbnails/auto-b2bca87df7dbd03b-8c0541319dc48f83.jpg",
+          youtube: "https://youtube.com/shorts/eGH8TM8zeHY",
+        },
         {
           name: "UGREEN モバイルバッテリー Air 10000mAh モバイルバッテリー Qi2 25W",
           shareId: "sheet-dddf0a6cc7930d04e2196c50",
@@ -762,6 +818,7 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}],
           thumbnail: "thumbnails/auto-dddf0a6cc7930d04-9834f983a13361e6.jpg",
           youtube: "https://youtube.com/shorts/uE341jHU1K0",
+          campaignId: "ugreen-black-friday-2026",
         },
         {
           name: "Unihertz スマートフォン Titan 2 Elite",
@@ -1706,6 +1763,7 @@ const items = ITEMS.map((it, i) => {
   };
 }).sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+const campaignById = new Map(CAMPAIGNS.map((c) => [c.id, c]));
 const byShareId = new Map();
 items.forEach((it) => {
   if (byShareId.has(it.shareId)) throw new Error("商品URLのshareIdが重複しています: " + it.shareId);
@@ -1813,6 +1871,41 @@ function card(it, i) {
   </button>`;
 }
 
+function campaignCard(group) {
+  const c = group.campaign;
+  const members = [...group.items].sort((a, b) => a.postedAt.localeCompare(b.postedAt));
+  // A preview is explicitly approved in the registry. An older introduction of
+  // the same product must not enable its forthcoming campaign video.
+  const previews = c.members.filter((m) => m.previewShareId && !items.some((it) =>
+    it.campaignId === c.id && it.name === m.name && it.postedAt === m.postedAt))
+    .map((m) => ({...m, product:items.find((it) => it.shareId === m.previewShareId)}))
+    .filter((m) => m.product);
+  const slots = members.length + previews.length;
+  const dates = c.members.map((m) => m.postedAt).sort(), off = offOf(c.coupon);
+  const coupon = live(c.couponExpires) ? `<div class="s-coupon"><div class="s-coupon-head">共通クーポン ${esc(off.off + off.unit)}${leftChip(c.couponExpires)}</div><div class="keys">${keyHTML({code:c.couponCode}, false)}</div><p class="cc-text">${esc(c.coupon)}</p></div>` : '';
+  return `<article class="campaign pane reveal" data-campaign="${esc(c.id)}" aria-label="${esc(c.title)}">
+    <div class="campaign-heading"><h3>${esc(c.title)}</h3><small>${md(dates[0])}–${md(dates.at(-1))} · ${slots}商品${previews.length ? `（${previews.length}商品は公開予定）` : ''}</small></div>
+    <div class="campaign-members${slots === 4 ? ' four' : ''}" style="--members:${slots}">${members.map((it) => `<div class="campaign-member"><img src="${src(it.thumbnail)}" alt="${esc(it.name)}" loading="lazy"><a class="btn yt press" href="${esc(it.youtube)}" data-count="${esc(it.youtube)}" target="_blank" rel="noopener" aria-label="${esc(it.name)}の紹介動画を見る">${ICON.play}紹介動画</a></div>`).join('')}${previews.map((m) => `<div class="campaign-member campaign-preview" aria-disabled="true" aria-label="${esc(m.name)} ${md(m.postedAt)} 公開予定"><div class="campaign-preview-image"><img src="${src(m.product.thumbnail)}" alt="${esc(m.name)}" loading="lazy"></div><span class="btn campaign-pending">${md(m.postedAt)} 公開予定</span></div>`).join('')}</div>
+    ${coupon}
+    <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
+    ${linksHTML(c)}${affiliateDisclosureHTML(c)}
+  </article>`;
+}
+
+function groupedCards(list) {
+  const result = [], groups = new Map();
+  list.forEach((it) => {
+    const campaign = campaignById.get(it.campaignId);
+    if (!campaign) { result.push(it); return; }
+    if (!groups.has(campaign.id)) {
+      const group = {campaign, items:[]};
+      groups.set(campaign.id, group); result.push(group);
+    }
+    groups.get(campaign.id).items.push(it);
+  });
+  return result;
+}
+
 function videoTile(g) {
   const id = ytId(g.yt);
   return `<button class="vt press reveal" type="button" data-video="${esc(g.id)}" aria-label="${esc(videoTitle(g))}の動画">
@@ -1829,7 +1922,7 @@ const state = { view: "items", cat: "new", q: "" };
 function filtered() {
   if (state.q) {
     const q = state.q.toLowerCase().trim();
-    return items.filter((i) => (i.name + " " + (i.desc || "") + " " + i.cats.map((c) => CAT_LABEL[c] || "").join(" ")).toLowerCase().includes(q));
+    return items.filter((i) => (i.name + " " + (i.desc || "") + " " + (campaignById.get(i.campaignId)?.title || "") + " " + i.cats.map((c) => CAT_LABEL[c] || "").join(" ")).toLowerCase().includes(q));
   }
   if (state.cat === "new") return items;
   if (state.cat === "crowdfunding") return items.filter((i) => i.hasCf);
@@ -1873,7 +1966,7 @@ const grid = $("#grid");
 function renderGrid(animate) {
   const list = filtered();
   const paint = () => {
-    grid.innerHTML = list.map(card).join("");
+    grid.innerHTML = groupedCards(list).map((it, i) => it.campaign ? campaignCard(it) : card(it, i)).join("");
     grid.classList.remove("out");
     $("#empty").hidden = list.length > 0;
     $("#itemsTitle").textContent = state.q ? `「${state.q}」` : "アイテム";

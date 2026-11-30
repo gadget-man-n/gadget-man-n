@@ -278,6 +278,26 @@ img{display:block}
 .campaign .s-coupon-head{flex-wrap:wrap}
 @media (max-width:599px){.campaign-members.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:800px){.campaign{grid-column:span 2}}
+.video-bundle{grid-column:1 / -1; padding:18px; min-width:0; border-radius:26px}
+.video-bundle-heading{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+.video-bundle-heading h3{font-size:18px; line-height:1.5; margin:0; overflow-wrap:anywhere}
+.video-bundle-heading .btn{min-height:44px; font-size:13px; padding:10px 14px}
+.video-bundle-members{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px}
+.video-bundle-member{min-width:0; display:flex; flex-direction:column; gap:10px}
+.video-bundle-product{border:0; padding:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:10px}
+.video-bundle-product img{width:100%; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
+.video-bundle-product strong{font-size:13px; line-height:1.6; overflow-wrap:anywhere}
+.video-bundle-member .buy{display:flex; flex-direction:column; gap:8px; margin-top:auto}
+.video-bundle-member .btn{width:100%; min-width:0; min-height:44px; font-size:12px; padding:10px 6px; white-space:normal; overflow-wrap:anywhere}
+.video-bundle-member .s-coupon{margin:0; padding:10px; min-width:0}
+.video-bundle-member .s-coupon-head{font-size:12px; flex-wrap:wrap}
+.video-bundle-member .keys{flex-direction:column; min-width:0}
+.video-bundle-member .key{min-width:0; max-width:100%; height:auto; min-height:48px; flex-wrap:wrap; padding:8px; gap:6px}
+.video-bundle-member .code{font-size:12px; overflow-wrap:anywhere; white-space:normal}
+.video-bundle-member .cc-text{font-size:11px; overflow-wrap:anywhere; white-space:pre-line}
+.video-bundle-member.is-target{outline:2px solid var(--accent,#3478f6); outline-offset:5px; border-radius:12px}
+.video-bundle .s-ad{margin-top:12px}
+@media (min-width:800px){.video-bundle-members{grid-template-columns:repeat(var(--members),minmax(0,1fr))}}
 .card{display:flex; flex-direction:column; gap:6px; padding:7px 7px 12px; border:0; border-radius:26px; text-align:left; min-width:0}
 .thumb{position:relative; display:block; aspect-ratio:1; border-radius:20px; background:#fff; overflow:hidden}
 .thumb img{width:100%; height:100%; object-fit:contain; opacity:0; transform:scale(1.08); transition:opacity .5s, transform .9s var(--out)}
@@ -764,7 +784,8 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
 <script>
       // ===== 商品データ（スプシ「動画制作関連」が正本。書き方はAGENTS.mdのとおり） =====
       // shareId は公開済みの商品URLです。商品名・画像・並び順を変えても変更しないでください。
-      const CAMPAIGNS = [{"id": "ugreen-black-friday-2026", "title": "UGREEN Black Friday 4日連続", "maxItems": 4, "links": [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}], "coupon": "5%OFF専用クーポン／2026年12月27日まで利用可能", "couponCode": "UG261112", "couponExpires": "2026-12-27T23:59:59+09:00", "members": [{"videoNo": "No.54", "videoGroupName": "-", "name": "UGREEN モバイルバッテリー Air 10000mAh モバイルバッテリー Qi2 25W", "postedAt": "2026-11-27"}, {"videoNo": "No.55", "videoGroupName": "-", "name": "UGREEN 紛失防止タグ FineTrack Slim Duo 2", "postedAt": "2026-11-28"}, {"videoNo": "No.56", "videoGroupName": "-", "name": "UGREEN イヤカフ型イヤホン ClipBuds Pro 2", "postedAt": "2026-11-29"}, {"videoNo": "No.53", "videoGroupName": "-", "name": "UGREEN 3-in-1充電ステーション MagFlow Pro 3-in-1 マグネット式ワイヤレス充電器 25W（スタンド式）", "postedAt": "2026-11-30", "previewShareId": "ugreen-magflow-pro"}]}];
+      const CAMPAIGNS = [{"id": "ugreen-black-friday-2026", "title": "UGREEN Black Friday 4日連続", "maxItems": 4, "links": [{"url": "https://amzn.to/4906tDY"}, {"url": "https://bit.ly/4eC6amb"}], "coupon": "5%OFF専用クーポン／2026年12月27日まで利用可能", "couponCode": "UG261112", "couponExpires": "2026-12-27T23:59:59+09:00", "members": [{"videoNo": "No.54", "videoGroupName": "-", "name": "UGREEN モバイルバッテリー Air 10000mAh モバイルバッテリー Qi2 25W", "postedAt": "2026-11-27"}, {"videoNo": "No.55", "videoGroupName": "-", "name": "UGREEN 紛失防止タグ FineTrack Slim Duo 2", "postedAt": "2026-11-28"}, {"videoNo": "No.56", "videoGroupName": "-", "name": "UGREEN イヤカフ型イヤホン ClipBuds Pro 2", "postedAt": "2026-11-29"}, {"videoNo": "No.53", "videoGroupName": "-", "name": "UGREEN 3-in-1充電ステーション MagFlow Pro 3-in-1 マグネット式ワイヤレス充電器 25W（スタンド式）", "postedAt": "2026-11-30", "previewShareId": "ugreen-magflow-pro"}], "ungroupOnExpiry": true}];
+      const VIDEO_GROUP_CARDS = true;
       const items = [
         {
           name: "UGREEN イヤカフ型イヤホン ClipBuds Pro 2",
@@ -846,6 +867,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4gIGcyT"}],
           thumbnail: "thumbnails/auto-a70413c1cba130bb-aa664deb39b4aca9.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "a70413c1cba130bb672c3716d007faa722bd4c2112733e0946408dbc95e1c660",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "ESR iPhoneケース Atelier ブラック",
@@ -860,6 +884,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4ikofIb"}],
           thumbnail: "thumbnails/auto-5f6b6f470c880e16-eb2b4354ba8a6a9d.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "5f6b6f470c880e16a96eb43a6812bbc33d24078a00c6f6e3cfebf663f2a24f1e",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "CASEKOO iPhoneケース Kori",
@@ -874,6 +901,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/3MLT2jw"}],
           thumbnail: "thumbnails/auto-fd2bfd1c06715ab3-2b7a59ff3e380367.jpg",
           youtube: "https://www.youtube.com/shorts/XavhDHwo9xQ",
+          videoGroupNo: 7,
+          videoGroupProduct: "fd2bfd1c06715ab33905c6b0a7bc95b214a5fbc6ea616d3ba54597a59e6c500b",
+          videoGroupYoutube: "https://www.youtube.com/shorts/-S_irtzvwY4",
         },
         {
           name: "CASEKOO iPhoneケース MagicStand Pro",
@@ -888,6 +918,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/3OfbMbK"}],
           thumbnail: "thumbnails/auto-9b73500cdb59f874-95bf7584a9869396.jpg",
           youtube: "https://www.youtube.com/shorts/-S_irtzvwY4",
+          videoGroupNo: 7,
+          videoGroupProduct: "9b73500cdb59f874504fdc95a8e8d0609639fa5a7978b2b152c01766320c0307",
+          videoGroupYoutube: "https://www.youtube.com/shorts/-S_irtzvwY4",
         },
         {
           name: "CASEKOO iPhoneケース MagicStand Pro Kosai",
@@ -902,6 +935,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/40aqXW6"}],
           thumbnail: "thumbnails/auto-6a63095f4a95ebc9-83310ddee4d240e5.jpg",
           youtube: "https://www.youtube.com/shorts/XavhDHwo9xQ",
+          videoGroupNo: 7,
+          videoGroupProduct: "6a63095f4a95ebc937eb7995c05eadbc5eeae867df382dbbdbda1ea36bda23a9",
+          videoGroupYoutube: "https://www.youtube.com/shorts/-S_irtzvwY4",
         },
         {
           name: "K\u0026F CONCEPT 自撮り棒 三脚 KF15.0002V1",
@@ -916,6 +952,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/3Z6kprg"}],
           thumbnail: "thumbnails/auto-8fa125c6233ed379-a32965ccdfd3851c.jpg",
           youtube: "https://www.youtube.com/shorts/nChhGYTujmw",
+          videoGroupNo: 5,
+          videoGroupProduct: "8fa125c6233ed379adc3a6f708b761409dc1d439a93fda81a2f4b4cfbfa5546f",
+          videoGroupYoutube: "https://youtube.com/shorts/WfiWe-j-S4A",
         },
         {
           name: "yubico セキュリティーキー YubiKey 5C NFC",
@@ -996,6 +1035,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4xJZEk4" }],
           thumbnail: "thumbnails/esr-cyclone-25w.jpg",
           youtube: "https://youtube.com/shorts/y0kJHKdO7Qc?si",
+          videoGroupNo: 45,
+          videoGroupProduct: "9488e1a21ea091d61ac4c879ed2ca4aa4f8ef4da11a9e4faddac80ab323f4bb7",
+          videoGroupYoutube: "https://youtube.com/shorts/y0kJHKdO7Qc",
         },
         {
           name: "ESR 巻き取り式充電器 Xtend 45W 巻き取り式充電器",
@@ -1010,6 +1052,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4rsOcI5" }],
           thumbnail: "thumbnails/esr-xtend-45w.jpg",
           youtube: "https://youtube.com/shorts/y0kJHKdO7Qc?si",
+          videoGroupNo: 45,
+          videoGroupProduct: "2e60a5d5cc0164ccbd9dbd2ef5416ef7b65c22d2db7c082524152bc239d3dda2",
+          videoGroupYoutube: "https://youtube.com/shorts/y0kJHKdO7Qc",
         },
         {
           name: "ESR 折りたたみ式3-in-1充電ステーション CryoBoost 折りたたみ式3-in-1 マグネット充電ステーション(25W)",
@@ -1024,6 +1069,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/3Vz6LhH" }],
           thumbnail: "thumbnails/esr-cryoboost-3in1.jpg",
           youtube: "https://youtube.com/shorts/y0kJHKdO7Qc?si",
+          videoGroupNo: 45,
+          videoGroupProduct: "ff86b7d813bc274779581031d3dbd3801f4fc57edf0d48dd4607a30d88bf3bea",
+          videoGroupYoutube: "https://youtube.com/shorts/y0kJHKdO7Qc",
         },
         {
           name: "ESR 巻き取り式車載充電器 Xtend 100W 巻き取り式車載充電器(ケーブル2本付き)",
@@ -1038,6 +1086,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/3VfCaFM" }],
           thumbnail: "thumbnails/esr-xtend-100w-car.jpg",
           youtube: "https://youtube.com/shorts/y0kJHKdO7Qc?si",
+          videoGroupNo: 45,
+          videoGroupProduct: "b4f0a515b5e780f9df5e39e1bf9a63d9f38d02b4731b39988cd36e50f52cf87c",
+          videoGroupYoutube: "https://youtube.com/shorts/y0kJHKdO7Qc",
         },
         {
           name: "NIMASO iPhoneケース iPhone 18 Pro/17 Pro用クリアケース",
@@ -1052,6 +1103,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4hsPCyF"}, {"url": "https://a.r10.to/h4XJFG"}, {"url": "https://go.nimaso.co.jp/4hl1QJA", "label": "公式サイトでチェック"}],
           youtube: "https://youtube.com/shorts/zJV8A5i4sf4?si",
           thumbnail: "thumbnails/nimaso-clear-case.jpg",
+          videoGroupNo: 47,
+          videoGroupProduct: "4113cc9cae3843b0f7c9eb0c0219beab725c45e3dd4f736c75d4d9a5341d54c8",
+          videoGroupYoutube: "https://youtube.com/shorts/zJV8A5i4sf4",
         },
         {
           name: "NIMASO ガラスフィルム 自動除塵 NIMASO ガラスフィルム",
@@ -1066,6 +1120,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4d4Q5or"}, {"url": "https://a.r10.to/hgBRuV"}, {"url": "https://go.nimaso.co.jp/4yv4W3s", "label": "公式サイトでチェック"}],
           youtube: "https://youtube.com/shorts/zJV8A5i4sf4?si",
           thumbnail: "thumbnails/nimaso-glass-film.jpg",
+          videoGroupNo: 47,
+          videoGroupProduct: "520b4c629b9a35bc5d8eae3ca6d5d3065f7d5732b0207af14c0fccc7628fc87a",
+          videoGroupYoutube: "https://youtube.com/shorts/zJV8A5i4sf4",
         },
         {
           name: "NIMASO カメラレンズカバー アルミ合金製レンズカバー",
@@ -1080,12 +1137,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{"url": "https://amzn.to/4yEcpgQ"}, {"url": "https://a.r10.to/hPURjk"}, {"url": "https://go.nimaso.co.jp/4dvELS6", "label": "公式サイトでチェック"}],
           youtube: "https://youtube.com/shorts/zJV8A5i4sf4?si",
           thumbnail: "thumbnails/nimaso-lens-cover.jpg",
+          videoGroupNo: 47,
+          videoGroupProduct: "a41edd457347c9b6d8729f003ead142cdc1e04fe943eb36f051779dca0d59f9e",
+          videoGroupYoutube: "https://youtube.com/shorts/zJV8A5i4sf4",
         },
         {
           name: "ESR iPhoneケース Atelier ディープバーガンディー",
           shareId: "esr-atelier",
           videoGroupId: "video-44",
-          videoGroupName: "イベント情報まとめ＋ESRセット",
+          videoGroupName: "Appleイベント情報まとめ＋ESRセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "E",
@@ -1094,12 +1154,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/3Vkl1L0" }],
           thumbnail: "thumbnails/esr-atelier.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "7694cbf052bd4cde02b70790682812cc98a0abb89d92b10d3b2ae366958d4a07",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "ESR ガラスフィルム UltraFit Armorite® Proスクリーン保護フィルム",
           shareId: "esr-ultrafit",
           videoGroupId: "video-44",
-          videoGroupName: "イベント情報まとめ＋ESRセット",
+          videoGroupName: "Appleイベント情報まとめ＋ESRセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "E",
@@ -1108,12 +1171,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4xkKWjh" }],
           thumbnail: "thumbnails/esr-ultrafit.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "d7b1b7e3c4ef5d421b02d2839a3b1eddb3ebab1be3a6a8d6e452b923a4952b55",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "ESR MagSafeスタンド Find My対応カードケース ワインレッド",
           shareId: "esr-card-findmy-burgundy",
           videoGroupId: "video-44",
-          videoGroupName: "イベント情報まとめ＋ESRセット",
+          videoGroupName: "Appleイベント情報まとめ＋ESRセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "E",
@@ -1122,12 +1188,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4xLACl9" }],
           thumbnail: "thumbnails/esr-card-findmy-burgundy.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "93366ea5edba3493cf2e9f7e40465eda012142b382e11cc36e090567e75f019a",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "ESR MagSafeスタンド カードケース ライトブルー",
           shareId: "esr-card-blue",
           videoGroupId: "video-44",
-          videoGroupName: "イベント情報まとめ＋ESRセット",
+          videoGroupName: "Appleイベント情報まとめ＋ESRセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "E",
@@ -1136,6 +1205,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4ykgsyw" }],
           thumbnail: "thumbnails/esr-card-blue.jpg",
           youtube: "https://youtube.com/shorts/I8PblhjgTMQ?si",
+          videoGroupNo: 44,
+          videoGroupProduct: "4f63101dcafafa89199771d68d1c3d73846a33ff04a44c52fc52f12c113250ae",
+          videoGroupYoutube: "https://youtube.com/shorts/I8PblhjgTMQ",
         },
         {
           name: "Ewin キーボード EW-NKB303",
@@ -1204,7 +1276,7 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           name: "TORRAS ガラスフィルム iPhone 16 Pro 用",
           shareId: "torras-glass-film-iphone16pro",
           videoGroupId: "video-37",
-          videoGroupName: "TORRASセット",
+          videoGroupName: "TORRAS iPhoneセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "T",
@@ -1213,12 +1285,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4fOMsU7" }, { url: "https://a.r10.to/hYDi85" }],
           thumbnail: "thumbnails/torras-glass-film-iphone16pro.jpg",
           youtube: "https://www.youtube.com/shorts/xZVP0TfHThI",
+          videoGroupNo: 37,
+          videoGroupProduct: "26ad4bf20ddf293641f0a1fd9dd1daebc99b32d58a660287b0483eb3b523bebf",
+          videoGroupYoutube: "https://youtube.com/shorts/xZVP0TfHThI",
         },
         {
           name: "TORRAS iPhoneケース Ostand Q3 Air",
           shareId: "torras-ostand-q3-air",
           videoGroupId: "video-37",
-          videoGroupName: "TORRASセット",
+          videoGroupName: "TORRAS iPhoneセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "T",
@@ -1227,12 +1302,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4bf91j8" }, { url: "https://a.r10.to/hY4vou" }],
           thumbnail: "thumbnails/torras-ostand-q3-air.jpg",
           youtube: "https://www.youtube.com/shorts/xZVP0TfHThI",
+          videoGroupNo: 37,
+          videoGroupProduct: "4177fd79d60d9835e94f29c5bb997fb604a648afaadb8ae4c46137530aea9a55",
+          videoGroupYoutube: "https://youtube.com/shorts/xZVP0TfHThI",
         },
         {
           name: "TORRAS カメラレンズカバー iPhone 16 Pro 用",
           shareId: "torras-camera-lens-cover-iphone16pro",
           videoGroupId: "video-37",
-          videoGroupName: "TORRASセット",
+          videoGroupName: "TORRAS iPhoneセット",
           category: "iphone",
           categories: ["iphone"],
           icon: "T",
@@ -1241,6 +1319,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4wsruAW" }, { url: "https://a.r10.to/hPWraI" }],
           thumbnail: "thumbnails/torras-camera-lens-cover-iphone16pro.jpg",
           youtube: "https://www.youtube.com/shorts/xZVP0TfHThI",
+          videoGroupNo: 37,
+          videoGroupProduct: "568c956a1c54c72e585163708fa7a1901ab54e653175933ca49920fb29599cb4",
+          videoGroupYoutube: "https://youtube.com/shorts/xZVP0TfHThI",
         },
         {
           name: "ORICO ドッキングステーション DKA20",
@@ -1288,7 +1369,7 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           name: "K&F CONCEPT MagSafeライト JPKF34.053",
           shareId: "jpkf34-053",
           videoGroupId: "video-33",
-          videoGroupName: "K&Fセット",
+          videoGroupName: "K\u0026F CONCEPT撮影セット",
           category: "iphone",
           categories: ["iphone"],
           icon: "K",
@@ -1297,12 +1378,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4rp1wvN" }],
           thumbnail: "thumbnails/jpkf34-053.jpg",
           youtube: "https://www.youtube.com/shorts/WfiWe-j-S4A",
+          videoGroupNo: 33,
+          videoGroupProduct: "6cca349ff3149a46d6e4a568b4470945c2387f3dd138d43683ec789672ac822e",
+          videoGroupYoutube: "https://youtube.com/shorts/WfiWe-j-S4A",
         },
         {
           name: "K&F CONCEPT 自撮り棒 三脚 KF15.0015",
           shareId: "kf15-0015",
           videoGroupId: "video-33",
-          videoGroupName: "K&Fセット",
+          videoGroupName: "K\u0026F CONCEPT撮影セット",
           category: "iphone",
           categories: ["iphone"],
           icon: "K",
@@ -1311,6 +1395,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/3LW67Xh" }],
           thumbnail: "thumbnails/kf15-0015.jpg",
           youtube: "https://www.youtube.com/shorts/WfiWe-j-S4A",
+          videoGroupNo: 33,
+          videoGroupProduct: "02e8992b5f060446a8410012cdf14b6b42fa997803a914a08f178f8ea63d527a",
+          videoGroupYoutube: "https://youtube.com/shorts/WfiWe-j-S4A",
         },
         {
           name: "Wanbo プロジェクター T2 Ultra-GTV",
@@ -1525,6 +1612,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4otfMDh" }],
           thumbnail: "thumbnails/magicstand-pro-series.jpg",
           youtube: "https://www.youtube.com/shorts/mzKXPW-bGcs",
+          videoGroupNo: 13,
+          videoGroupProduct: "9ffed7ce52ed573ba71979d2122ac110d1bff293626c0dd85d8c60c677d32e87",
+          videoGroupYoutube: "https://www.youtube.com/shorts/mzKXPW-bGcs",
         },
         {
           name: "CASEKOO iPhoneケース Basic Case Shirudoシリーズ",
@@ -1539,6 +1629,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4xpQQAM" }],
           thumbnail: "thumbnails/basic-case-shirudo-series.jpg",
           youtube: "https://www.youtube.com/shorts/KfzBSx0joUk",
+          videoGroupNo: 13,
+          videoGroupProduct: "fb9fd184bef8815b272ed9b5cd899d5569340f625d2c8dab7804a79f4a66da91",
+          videoGroupYoutube: "https://www.youtube.com/shorts/mzKXPW-bGcs",
         },
         {
           name: "Aulumu モバイルバッテリー M10",
@@ -1553,6 +1646,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4vajZP3" }, { url: "https://a.r10.to/hgvA84" }],
           thumbnail: "thumbnails/m10.jpg",
           youtube: "https://www.youtube.com/shorts/01FotPfq7aE",
+          videoGroupNo: 12,
+          videoGroupProduct: "737a8c1c7404c00984f8aa39128eb8ca79929d46fe612ca1d49f2c15f13c3ed2",
+          videoGroupYoutube: "https://www.youtube.com/shorts/01FotPfq7aE",
         },
         {
           name: "Aulumu MagSafeリング G09",
@@ -1567,6 +1663,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/4dzrBCS" }, { url: "https://a.r10.to/h5vm5e" }],
           thumbnail: "thumbnails/g09.jpg",
           youtube: "https://www.youtube.com/shorts/01FotPfq7aE",
+          videoGroupNo: 12,
+          videoGroupProduct: "01b7442a91b5ddde6569f5d3b61f20a91c733b60fcef64400ac8ea76caa51632",
+          videoGroupYoutube: "https://www.youtube.com/shorts/01FotPfq7aE",
         },
         {
           name: "HIRUNEGAO 加重アイマスク NELAX",
@@ -1611,7 +1710,7 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           name: "HUAWEI Wi-Fiルーター WiFi Mesh X3 Pro",
           shareId: "wifi-mesh-x3-pro",
           videoGroupId: "video-8",
-          videoGroupName: "HUAWEIイベント",
+          videoGroupName: "HUAWEI新製品イベント",
           category: "other",
           categories: ["other"],
           icon: "H",
@@ -1620,12 +1719,15 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/3Sp0PGq" }, { url: "https://a.r10.to/h9UdkV" }],
           thumbnail: "thumbnails/wifi-mesh-x3-pro.jpg",
           youtube: "https://www.youtube.com/shorts/xhvA3-7eG9I",
+          videoGroupNo: 8,
+          videoGroupProduct: "51b9693242cf55678891d8358c248ff714b8ed6b6c56eda8c3d029b4d53de6e3",
+          videoGroupYoutube: "https://www.youtube.com/shorts/xhvA3-7eG9I",
         },
         {
           name: "HUAWEI イヤカフ型イヤホン FreeClip 2",
           shareId: "freeclip-2",
           videoGroupId: "video-8",
-          videoGroupName: "HUAWEIイベント",
+          videoGroupName: "HUAWEI新製品イベント",
           category: "earphone",
           categories: ["earphone"],
           icon: "H",
@@ -1634,6 +1736,9 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
           links: [{ url: "https://amzn.to/419YdgO" }, { url: "https://a.r10.to/h8bZ1q" }],
           thumbnail: "thumbnails/freeclip-2.jpg",
           youtube: "https://www.youtube.com/shorts/afUKEUP99hk",
+          videoGroupNo: 8,
+          videoGroupProduct: "37591cc1262bfa6120c192b5d0e3c2d7dc69c0da62867aa5765d334f8702972a",
+          videoGroupYoutube: "https://www.youtube.com/shorts/xhvA3-7eG9I",
         },
         {
           name: "TRUEFREE イヤカフ型イヤホン Clip C10",
@@ -1762,7 +1867,7 @@ const items = ITEMS.map((it, i) => {
     hasCf: !!(it.crowdfundingActive && live(it.crowdfundingExpires)),
     priceText: it.price && it.price !== "-" ? it.price : "",
   };
-}).sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+}).filter((it) => !it.crowdfundingExpires || live(it.crowdfundingExpires)).sort((a, b) => b.postedAt.localeCompare(a.postedAt));
 const byId = Object.fromEntries(items.map((i) => [i.id, i]));
 const campaignById = new Map(CAMPAIGNS.map((c) => [c.id, c]));
 const byShareId = new Map();
@@ -1802,7 +1907,7 @@ const coupons = [MOFT, ...[...couponMap.values()].sort((a, b) => (daysLeft(a.exp
 const couponByKey = Object.fromEntries(coupons.map((c) => [c.key, c]));
 
 // 開いたまま期限を迎えた場合や、スリープから戻った場合も表示を更新する。
-const expiryMoments = [MOFT.expires, ...ITEMS.flatMap((it) => [it.couponExpires, it.crowdfundingExpires])]
+const expiryMoments = [MOFT.expires, ...CAMPAIGNS.map((c) => c.couponExpires), ...ITEMS.flatMap((it) => [it.couponExpires, it.crowdfundingExpires])]
   .filter(Boolean).map(Date.parse).filter(Number.isFinite);
 let expiryObservedAt = Date.now(), expiryTimer;
 function scheduleExpiryRefresh() {
@@ -1893,18 +1998,40 @@ function campaignCard(group) {
   </article>`;
 }
 
+function videoBundleCard(group) {
+  const members = group.items;
+  const latest = [...members].sort((a, b) => (b.videoGroupNo || 0) - (a.videoGroupNo || 0) || b.postedAt.localeCompare(a.postedAt))[0];
+  const youtube = latest.videoGroupYoutube || latest.youtube;
+  return `<article class="video-bundle pane reveal" data-video-bundle="${esc(group.videoGroup)}" aria-label="${esc(group.videoGroup)}">
+    <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3><a class="btn yt press" href="${esc(youtube)}" data-count="${esc(youtube)}" target="_blank" rel="noopener">${ICON.play}紹介動画を見る</a></div>
+    <div class="video-bundle-members" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
+      <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt="" loading="lazy"><strong>${esc(it.name)}</strong></button>
+      ${it.hasCoupon ? `<div class="s-coupon"><div class="s-coupon-head">商品別クーポン${leftChip(it.couponExpires)}</div><div class="keys">${codesOf(it).map((c) => keyHTML(c, false)).join('')}</div><p class="cc-text">${esc(it.coupon)}</p></div>` : ''}
+      ${linksHTML({...it, youtube:''})}
+    </section>`).join('')}</div>
+    <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
+    ${affiliateDisclosureHTML({links:members.flatMap((it) => it.links || [])})}
+  </article>`;
+}
+
 function groupedCards(list) {
   const result = [], groups = new Map();
   list.forEach((it) => {
-    const campaign = campaignById.get(it.campaignId);
-    if (!campaign) { result.push(it); return; }
-    if (!groups.has(campaign.id)) {
-      const group = {campaign, items:[]};
-      groups.set(campaign.id, group); result.push(group);
+    const registered = campaignById.get(it.campaignId);
+    const campaign = registered && (!registered.ungroupOnExpiry || live(registered.couponExpires)) ? registered : null;
+    const name = (it.videoGroupName || '').trim();
+    const videoGroup = name && name !== '-' ? name : '';
+    if (!campaign && !videoGroup) { result.push(it); return; }
+    const key = campaign ? 'campaign:' + campaign.id : 'video:' + videoGroup.normalize('NFKC');
+    if (!groups.has(key)) {
+      const group = campaign ? {campaign, items:[]} : {videoGroup, items:[]};
+      groups.set(key, group); result.push(group);
     }
-    groups.get(campaign.id).items.push(it);
+    const group = groups.get(key);
+    const product = it.videoGroupProduct || it.name.normalize('NFKC').trim();
+    if (campaign || !group.items.some((member) => (member.videoGroupProduct || member.name.normalize('NFKC').trim()) === product)) group.items.push(it);
   });
-  return result;
+  return result.map((group) => group.videoGroup && group.items.length === 1 ? group.items[0] : group);
 }
 
 function videoTile(g) {
@@ -1923,7 +2050,7 @@ const state = { view: "items", cat: "new", q: "" };
 function filtered() {
   if (state.q) {
     const q = state.q.toLowerCase().trim();
-    return items.filter((i) => (i.name + " " + (i.desc || "") + " " + (campaignById.get(i.campaignId)?.title || "") + " " + i.cats.map((c) => CAT_LABEL[c] || "").join(" ")).toLowerCase().includes(q));
+    return items.filter((i) => (i.name + " " + (i.videoGroupName || "") + " " + (i.desc || "") + " " + (campaignById.get(i.campaignId)?.title || "") + " " + i.cats.map((c) => CAT_LABEL[c] || "").join(" ")).toLowerCase().includes(q));
   }
   if (state.cat === "new") return items;
   if (state.cat === "crowdfunding") return items.filter((i) => i.hasCf);
@@ -1967,7 +2094,7 @@ const grid = $("#grid");
 function renderGrid(animate) {
   const list = filtered();
   const paint = () => {
-    grid.innerHTML = groupedCards(list).map((it, i) => it.campaign ? campaignCard(it) : card(it, i)).join("");
+    grid.innerHTML = groupedCards(list).map((it, i) => it.campaign ? campaignCard(it) : it.videoGroup ? videoBundleCard(it) : card(it, i)).join("");
     grid.classList.remove("out");
     $("#empty").hidden = list.length > 0;
     $("#itemsTitle").textContent = state.q ? `「${state.q}」` : "アイテム";
@@ -2096,6 +2223,9 @@ function openItem(it, thumbEl, updateURL = true) {
     const nextState = method === "pushState" ? { ...history.state, gadgetItemSheet: routeSession } : history.state;
     history[method](nextState, "", url);
   }
+  $$(".video-bundle-member.is-target").forEach((el) => el.classList.remove("is-target"));
+  const target = $$("[data-group-product]").find((el) => el.dataset.groupProduct === (it.videoGroupProduct || it.shareId));
+  if (target) { target.classList.add("is-target"); target.scrollIntoView({block:"center"}); }
   activeItem = it;
   document.title = it.name + " | ガジェ⌘ガジェット伝道師(@gadget_man_n)";
   openSheet(itemSheet(it), thumbEl);

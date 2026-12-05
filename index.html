@@ -313,6 +313,7 @@ img{display:block}
 .meta{display:flex; justify-content:space-between; gap:6px; padding:2px 5px 0; font-size:11px; color:var(--ink-3); font-weight:600}
 .meta .maker{font-weight:800; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .meta .date{font-family:var(--mono); flex:none}
+.jw{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .card .title{padding:0 5px; font-size:13.5px; font-weight:700; line-height:1.38; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .card .price{margin-top:auto; padding:0 5px; font:800 13px var(--mono)}
 .empty{padding:40px 0; text-align:center; color:var(--ink-2); font-size:14px}
@@ -1797,6 +1798,22 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// 2026-12-06: 商品名を言葉の切れ目で折り返す（「リボルバー式ド／ライバー」のような単語の途中の改行を防ぐ）。
+// 単語ごとに inline-block で包み、助詞・記号は前の単語につなげる。Intl.Segmenter が無いブラウザは今までどおり。
+const JW_SEG = (typeof Intl !== "undefined" && Intl.Segmenter) ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
+const jw = (s) => {
+  const text = String(s ?? "");
+  if (!JW_SEG || !text) return esc(text);
+  const chunks = [];
+  for (const { segment } of JW_SEG.segment(text)) {
+    if (/^\s+$/.test(segment)) { chunks.push(" "); continue; }
+    const glue = /^[\p{P}\p{S}ー〜～]+$/u.test(segment) || /^[ぁ-ゖ]{1,2}$/u.test(segment);
+    const last = chunks[chunks.length - 1];
+    if (glue && last && last !== " ") chunks[chunks.length - 1] = last + segment;
+    else chunks.push(segment);
+  }
+  return chunks.map((c) => c === " " ? " " : `<span class="jw">${esc(c)}</span>`).join("");
+};
 const src = (p) => (!p ? "" : /^https?:/.test(p) ? p : SITE + p);
 const md = (d) => { const [, m, dd] = d.split("-"); return `${+m}/${+dd}`; };
 const live = (iso) => !iso || new Date(iso).getTime() > Date.now();
@@ -1817,6 +1834,7 @@ function shop(link) {
   const host = new URL(link.url).host, label = link.label || "";
   if (/amazon/i.test(label) || /amzn|amazon/.test(host)) return { k: "amazon", t: "Amazon" };
   if (/rakuten|r10\.to/.test(host)) return { k: "rakuten", t: label || "楽天市場" };
+  if (!label && /greenfunding\.jp/.test(host)) return { k: "web", t: "GREEN FUNDING" };
   return { k: "web", t: label.replace(/でチェック|を見る/, "") || "公式サイト" };
 }
 
@@ -1928,7 +1946,7 @@ function couponCard(c, i, full) {
     <div class="cc-off">${esc(c.off)}<small>${esc(c.offUnit)}</small></div>
     <div class="keys">${(full ? c.codes : c.codes.slice(0, 1)).map((k) => keyHTML(k, c.codes.length > 1)).join("")}</div>
     ${full ? (c.logo ? `<ul class="terms">${c.terms.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="cc-text">${esc(c.text)}</p>`) : ""}
-    ${full && c.items.length ? `<div class="cc-items">${c.items.map((it) => `<button class="pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt="" loading="lazy"><span>${esc(it.title)}</span></button>`).join("")}</div>` : ""}
+    ${full && c.items.length ? `<div class="cc-items">${c.items.map((it) => `<button class="pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt="" loading="lazy"><span>${jw(it.title)}</span></button>`).join("")}</div>` : ""}
   </article>`;
 }
 
@@ -1938,7 +1956,7 @@ function card(it, i) {
     <span class="thumb${it.thumbnail ? "" : " ok"}">${thumb}</span>
     <span class="badges">${it.hasCoupon ? '<b class="b coupon">クーポン</b>' : ""}${it.hasCf ? '<b class="b cf">クラファン</b>' : ""}</span>
     <span class="meta"><span class="maker">${esc(it.maker)}</span><span class="date">${md(it.postedAt)}</span></span>
-    <span class="title">${esc(it.title)}</span>
+    <span class="title">${jw(it.title)}</span>
     ${it.priceText ? `<span class="price">${esc(it.priceText)}</span>` : ""}
   </button>`;
 }
@@ -1971,7 +1989,7 @@ function videoBundleCard(group) {
   return `<article class="video-bundle pane reveal" data-video-bundle="${esc(group.videoGroup)}" aria-label="${esc(group.videoGroup)}">
     <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3><a class="btn yt press" href="${esc(youtube)}" data-count="${esc(youtube)}" target="_blank" rel="noopener">${ICON.play}紹介動画を見る</a></div>
     <div class="video-bundle-members" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
-      <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt="" loading="lazy"><strong>${esc(it.name)}</strong></button>
+      <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt="" loading="lazy"><strong>${jw(it.name)}</strong></button>
       ${it.hasCoupon ? `<div class="s-coupon"><div class="s-coupon-head">商品別クーポン${leftChip(it.couponExpires)}</div><div class="keys">${codesOf(it).map((c) => keyHTML(c, false)).join('')}</div><p class="cc-text">${esc(it.coupon)}</p></div>` : ''}
       ${linksHTML({...it, youtube:''})}
     </section>`).join('')}</div>
@@ -2245,7 +2263,7 @@ function itemSheet(it) {
     <span class="s-thumb">${it.thumbnail ? `<img src="${src(it.thumbnail)}" alt="">` : ""}</span>
     <div class="item-copy">
     <div class="s-meta"><span class="maker">${esc(it.maker)}</span><span>${md(it.postedAt)} 紹介</span>${it.priceText ? `<span class="price">${esc(it.priceText)}</span>` : ""}</div>
-    <h2 class="s-title">${esc(it.title)}</h2>
+    <h2 class="s-title">${jw(it.title)}</h2>
     ${it.desc ? `<p class="s-desc">${esc(it.desc)}</p>` : ""}
     ${c ? `<div class="s-coupon"><div class="s-coupon-head">クーポン ${esc(c.off)}${esc(c.offUnit)}${leftChip(c.expires)}</div><div class="keys">${c.codes.map((k) => keyHTML(k, c.codes.length > 1)).join("")}</div><p class="cc-text">${esc(it.coupon)}</p></div>` : ""}
     <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
@@ -2256,7 +2274,7 @@ function itemSheet(it) {
     </div>
     <div class="s-share-manual" hidden><label for="itemShareURL">このリンクをコピーして共有できます</label><input id="itemShareURL" type="url" readonly value="${esc(itemURL(it))}"></div>
     ${affiliateDisclosureHTML(it)}
-    ${sib.length ? `<p class="s-sub">同じ動画で紹介</p><div class="rel">${sib.map((s) => `<button type="button" class="press" data-item="${s.id}"><span class="rt">${s.thumbnail ? `<img src="${src(s.thumbnail)}" alt="">` : ""}</span><span>${esc(s.title)}</span></button>`).join("")}</div>` : ""}
+    ${sib.length ? `<p class="s-sub">同じ動画で紹介</p><div class="rel">${sib.map((s) => `<button type="button" class="press" data-item="${s.id}"><span class="rt">${s.thumbnail ? `<img src="${src(s.thumbnail)}" alt="">` : ""}</span><span>${jw(s.title)}</span></button>`).join("")}</div>` : ""}
     </div>
     </div>`;
 }
@@ -2267,7 +2285,7 @@ function videoSheet(g) {
     <div class="player" id="player"><img class="frame" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><button class="play glass dark press" type="button" data-play="${id}" aria-label="再生">${ICON.play}</button></div>
     <div class="s-meta"><span>${md(g.date)} 公開</span><span>${g.items.length}点を紹介</span></div>
     <h2 class="s-title">${esc(videoTitle(g))}</h2>
-    <div class="rows">${g.items.map((it) => `<button class="row pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt=""><span class="rtx"><b>${esc(it.title)}</b><small>${esc(it.maker)}${it.priceText ? " · " + esc(it.priceText) : ""}</small></span><span class="chev">${ICON.chev}</span></button>`).join("")}</div>
+    <div class="rows">${g.items.map((it) => `<button class="row pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt=""><span class="rtx"><b>${jw(it.title)}</b><small>${esc(it.maker)}${it.priceText ? " · " + esc(it.priceText) : ""}</small></span><span class="chev">${ICON.chev}</span></button>`).join("")}</div>
     <div class="buy"><a class="btn yt press" href="${esc(g.yt)}" data-count="${esc(g.yt)}" target="_blank" rel="noopener">${ICON.play}YouTubeで開く</a></div>`;
 }
 
@@ -2287,7 +2305,7 @@ function couponSheet(c) {
     <div class="keys">${c.codes.map((k) => keyHTML(k, c.codes.length > 1)).join("")}</div>
     <p class="cc-text" style="margin-top:12px">${esc(c.text)}</p>
     <p class="s-sub">対象の商品</p>
-    <div class="rows">${c.items.map((it) => `<button class="row pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt=""><span class="rtx"><b>${esc(it.title)}</b><small>${esc(it.maker)}${it.priceText ? " · " + esc(it.priceText) : ""}</small></span><span class="chev">${ICON.chev}</span></button>`).join("")}</div>`;
+    <div class="rows">${c.items.map((it) => `<button class="row pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt=""><span class="rtx"><b>${jw(it.title)}</b><small>${esc(it.maker)}${it.priceText ? " · " + esc(it.priceText) : ""}</small></span><span class="chev">${ICON.chev}</span></button>`).join("")}</div>`;
 }
 
 function openSheet(html, thumbEl) {

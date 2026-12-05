@@ -789,6 +789,22 @@ body.ready .dock{animation:dock-in 1s var(--spring) .3s backwards}
       const UNLISTED_ITEMS = [{"shareId": "sheet-6a63095f4a95ebc937eb7995", "productKeys": ["6a63095f4a95ebc937eb7995c05eadbc5eeae867df382dbbdbda1ea36bda23a9"]}, {"shareId": "sheet-9b73500cdb59f874504fdc95", "productKeys": ["9b73500cdb59f874504fdc95a8e8d0609639fa5a7978b2b152c01766320c0307"]}, {"shareId": "sheet-fd2bfd1c06715ab33905c6b0", "productKeys": ["fd2bfd1c06715ab33905c6b0a7bc95b214a5fbc6ea616d3ba54597a59e6c500b"]}];
       const items = [
         {
+          name: "ZENLET tooooool™ リボルバー式ドライバー",
+          shareId: "sheet-a20075cc8b1a960d0205e8c9",
+          videoGroupId: "video-57",
+          category: "tools",
+          categories: ["tools", "crowdfunding"],
+          icon: "Z",
+          postedAt: "2026-12-02",
+          desc: "6本のビットを本体にまとめて収納し、片手のスライド操作で切り替えられるリボルバー式ドライバー。",
+          crowdfundingActive: true,
+          crowdfundingExpires: "2026-12-31T23:59:59+09:00",
+          badgeType: "crowdfunding",
+          links: [{"url": "https://greenfunding.jp/zenlet/projects/9558"}],
+          thumbnail: "thumbnails/zenlet-tooooool-delegate-ba6ebf6dd98f9e1bd570e93a.jpg",
+          youtube: "https://youtube.com/shorts/tGXzFis4Usw",
+        },
+        {
           name: "UGREEN イヤカフ型イヤホン ClipBuds Pro 2",
           shareId: "sheet-6800146fe179bdfa6e639800",
           videoGroupId: "video-56",
@@ -1773,9 +1789,9 @@ const MOFT = {
 const CATS = [
   { id: "new", label: "新着順" }, { id: "crowdfunding", label: "クラファン" }, { id: "iphone", label: "iPhone" }, { id: "ipad", label: "iPad" },
   { id: "applewatch", label: "Apple Watch" }, { id: "mac", label: "Mac" }, { id: "charger", label: "充電" }, { id: "powerbank", label: "モバ充" },
-  { id: "earphone", label: "イヤホン" }, { id: "desk", label: "デスク" }, { id: "other", label: "その他" },
+  { id: "earphone", label: "イヤホン" }, { id: "desk", label: "デスク" }, { id: "tools", label: "工具・ドライバー" }, { id: "other", label: "その他" },
 ];
-const CAT_LABEL = { iphone: "iPhone アイフォン", ipad: "iPad アイパッド", applewatch: "Apple Watch アップルウォッチ", mac: "Mac PC パソコン", charger: "充電 充電器 ケーブル", powerbank: "モバイルバッテリー モバ充", earphone: "イヤホン", desk: "デスク", other: "その他", coupon: "クーポン", crowdfunding: "クラファン クラウドファンディング" };
+const CAT_LABEL = { iphone: "iPhone アイフォン", ipad: "iPad アイパッド", applewatch: "Apple Watch アップルウォッチ", mac: "Mac PC パソコン", charger: "充電 充電器 ケーブル", powerbank: "モバイルバッテリー モバ充", earphone: "イヤホン", desk: "デスク", tools: "工具 ドライバー リボルバー", other: "その他", coupon: "クーポン", crowdfunding: "クラファン クラウドファンディング" };
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s);

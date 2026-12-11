@@ -1952,7 +1952,7 @@ function campaignCard(group) {
   const dates = c.members.map((m) => m.postedAt).sort();
   return `<article class="campaign pane reveal" data-campaign="${esc(c.id)}" aria-label="${esc(c.title)}">
     <div class="campaign-heading"><h3><button class="campaign-open press" type="button" data-campaign-open="${esc(c.id)}" aria-label="${esc(c.title)}の詳細">${esc(c.title)}${ICON.chev}</button></h3>${campaignCouponActive(c) ? couponBadge(c.couponExpires) : ""}<small>${md(dates[0])}–${md(dates.at(-1))} · ${slots}商品${previews.length ? `（${previews.length}商品は公開予定）` : ''}</small></div>
-    <div class="campaign-members${slots === 4 ? ' four' : ''}" style="--members:${slots}">${members.map((it) => `<div class="campaign-member"><button class="campaign-product press" type="button" data-item="${it.id}" aria-label="${esc(it.name)}の詳細"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"></button><a class="btn yt press" href="${esc(it.youtube)}" data-count="${esc(it.youtube)}" target="_blank" rel="noopener" aria-label="${esc(it.name)}の紹介動画を見る">${ICON.play}紹介動画</a></div>`).join('')}${previews.map((m) => `<div class="campaign-member campaign-preview" aria-disabled="true" aria-label="${esc(m.name)} ${md(m.postedAt)} 公開予定"><div class="campaign-preview-image"><img src="${src(m.product.thumbnailLarge || m.product.thumbnail)}" alt="${esc(m.name)}" loading="lazy"></div><span class="btn campaign-pending">${md(m.postedAt)} 公開予定</span></div>`).join('')}</div>
+    <div class="campaign-members${slots === 4 ? ' four' : ''}" style="--members:${slots}">${members.map((it) => `<div class="campaign-member"><button class="campaign-product press" type="button" data-item="${it.id}" aria-label="${esc(it.name)}の詳細"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"></button></div>`).join('')}${previews.map((m) => `<div class="campaign-member campaign-preview" aria-disabled="true" aria-label="${esc(m.name)} ${md(m.postedAt)} 公開予定"><div class="campaign-preview-image"><img src="${src(m.product.thumbnailLarge || m.product.thumbnail)}" alt="${esc(m.name)}" loading="lazy"></div><span class="btn campaign-pending">${md(m.postedAt)} 公開予定</span></div>`).join('')}</div>
   </article>`;
 }
 
@@ -1961,7 +1961,7 @@ function videoBundleCard(group) {
   const latest = [...members].sort((a, b) => (b.videoGroupNo || 0) - (a.videoGroupNo || 0) || b.postedAt.localeCompare(a.postedAt))[0];
   const youtube = latest.videoGroupYoutube || latest.youtube;
   return `<article class="video-bundle pane reveal" data-video-bundle="${esc(group.videoGroup)}" aria-label="${esc(group.videoGroup)}">
-    <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3><a class="btn yt press" href="${esc(youtube)}" data-count="${esc(youtube)}" target="_blank" rel="noopener">${ICON.play}紹介動画を見る</a></div>
+    <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3></div>
     <div class="video-bundle-members" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
       <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"><strong>${jw(it.name)}</strong></button>
       ${it.hasCoupon ? couponBadge(it.couponExpires) : ''}

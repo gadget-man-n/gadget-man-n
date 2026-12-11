@@ -262,10 +262,16 @@ img{display:block}
 .campaign{grid-column:1 / -1; padding:18px; min-width:0; border-radius:26px}
 .campaign-heading{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:14px}
 .campaign-heading h3{font-size:17px; line-height:1.5; margin:0; overflow-wrap:anywhere}
+.campaign-open{border:0; padding:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; min-height:44px}
+.campaign-open svg{width:16px; height:16px; vertical-align:middle; margin-left:6px}
 .campaign-heading small{font-size:12px; color:var(--ink-2)}
 .campaign-members{display:grid; grid-template-columns:repeat(var(--members),minmax(0,1fr)); gap:10px}
 .campaign-member{min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px}
 .campaign-member img{width:100%; max-width:140px; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
+.campaign-product{border:0; padding:0; width:100%; background:none; cursor:pointer; border-radius:16px}
+.campaign-product img{display:block; margin:auto}
+.bundle-coupon{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--amber-ink)}
+.bundle-coupon .left{margin-left:0}
 .campaign-member .btn{width:100%; min-width:0; padding:8px 4px; min-height:44px; font-size:12px; gap:4px}
 .campaign-member .btn svg{width:14px; flex-shrink:0}
 .campaign-preview-image{position:relative; width:100%; max-width:140px; aspect-ratio:1; overflow:hidden; border-radius:16px; background:#e4e7eb}
@@ -284,8 +290,8 @@ img{display:block}
 .video-bundle-heading .btn{min-height:44px; font-size:13px; padding:10px 14px}
 .video-bundle-members{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px}
 .video-bundle-member{min-width:0; display:flex; flex-direction:column; gap:10px}
-.video-bundle-product{border:0; padding:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:10px}
-.video-bundle-product img{width:100%; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
+.video-bundle-product{border:0; padding:0; width:100%; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:10px}
+.video-bundle-product img{width:100%; max-width:140px; align-self:center; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
 .video-bundle-product strong{font-size:13px; line-height:1.6; overflow-wrap:anywhere}
 .video-bundle-member .buy{display:flex; flex-direction:column; gap:8px; margin-top:auto}
 .video-bundle-member .btn{width:100%; min-width:0; min-height:44px; font-size:12px; padding:10px 6px; white-space:normal; overflow-wrap:anywhere}
@@ -297,7 +303,7 @@ img{display:block}
 .video-bundle-member .cc-text{font-size:12px; overflow-wrap:anywhere; white-space:pre-line}
 .video-bundle-member.is-target{outline:2px solid var(--accent,#3478f6); outline-offset:5px; border-radius:12px}
 .video-bundle .s-ad{margin-top:12px}
-@media (min-width:800px){.video-bundle-members{grid-template-columns:repeat(var(--members),minmax(0,1fr))}}
+@media (min-width:800px){.video-bundle{grid-column:span 2}}
 .card{display:flex; flex-direction:column; gap:6px; padding:7px 7px 12px; border:0; border-radius:26px; text-align:left; min-width:0}
 .thumb{position:relative; display:block; aspect-ratio:1; border-radius:20px; background:#fff; overflow:hidden}
 .thumb img{width:100%; height:100%; object-fit:contain; opacity:0; transform:scale(1.08); transition:opacity .5s, transform .9s var(--out)}
@@ -1912,6 +1918,27 @@ function card(it, i) {
   </button>`;
 }
 
+function couponBadge(expires) {
+  return `<span class="bundle-coupon">クーポンあり${leftChip(expires)}</span>`;
+}
+
+function campaignCouponActive(c) {
+  return !!(c.coupon && live(c.couponExpires));
+}
+
+function campaignSheet(c) {
+  const members = items.filter((it) => it.campaignId === c.id);
+  const off = offOf(c.coupon || "");
+  return `<div class="campaign-detail" data-campaign-detail="${esc(c.id)}">
+    <h2 class="s-title">${esc(c.title)}</h2>
+    ${campaignCouponActive(c) ? `<div class="s-coupon"><div class="s-coupon-head">共通クーポン ${esc(off.off + off.unit)}${leftChip(c.couponExpires)}</div><div class="keys">${codesOf(c).map((code) => keyHTML(code, false)).join('')}</div><p class="cc-text">${esc(c.coupon)}</p></div>` : ''}
+    <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
+    ${linksHTML(c)}${affiliateDisclosureHTML(c)}
+    <p class="s-sub">対象の商品</p>
+    <div class="rows">${members.map((it) => `<button class="row pane press" type="button" data-item="${it.id}"><img src="${src(it.thumbnail)}" alt=""><span class="rtx"><b>${jw(it.name)}</b></span><span class="chev">${ICON.chev}</span></button>`).join('')}</div>
+  </div>`;
+}
+
 function campaignCard(group) {
   const c = group.campaign;
   const members = [...group.items].sort((a, b) => a.postedAt.localeCompare(b.postedAt));
@@ -1922,14 +1949,10 @@ function campaignCard(group) {
     .map((m) => ({...m, product:items.find((it) => it.shareId === m.previewShareId)}))
     .filter((m) => m.product);
   const slots = members.length + previews.length;
-  const dates = c.members.map((m) => m.postedAt).sort(), off = offOf(c.coupon);
-  const coupon = live(c.couponExpires) ? `<div class="s-coupon"><div class="s-coupon-head">共通クーポン ${esc(off.off + off.unit)}${leftChip(c.couponExpires)}</div><div class="keys">${keyHTML({code:c.couponCode}, false)}</div><p class="cc-text">${esc(c.coupon)}</p></div>` : '';
+  const dates = c.members.map((m) => m.postedAt).sort();
   return `<article class="campaign pane reveal" data-campaign="${esc(c.id)}" aria-label="${esc(c.title)}">
-    <div class="campaign-heading"><h3>${esc(c.title)}</h3><small>${md(dates[0])}–${md(dates.at(-1))} · ${slots}商品${previews.length ? `（${previews.length}商品は公開予定）` : ''}</small></div>
-    <div class="campaign-members${slots === 4 ? ' four' : ''}" style="--members:${slots}">${members.map((it) => `<div class="campaign-member"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="${esc(it.name)}" loading="lazy"><a class="btn yt press" href="${esc(it.youtube)}" data-count="${esc(it.youtube)}" target="_blank" rel="noopener" aria-label="${esc(it.name)}の紹介動画を見る">${ICON.play}紹介動画</a></div>`).join('')}${previews.map((m) => `<div class="campaign-member campaign-preview" aria-disabled="true" aria-label="${esc(m.name)} ${md(m.postedAt)} 公開予定"><div class="campaign-preview-image"><img src="${src(m.product.thumbnailLarge || m.product.thumbnail)}" alt="${esc(m.name)}" loading="lazy"></div><span class="btn campaign-pending">${md(m.postedAt)} 公開予定</span></div>`).join('')}</div>
-    ${coupon}
-    <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
-    ${linksHTML(c)}${affiliateDisclosureHTML(c)}
+    <div class="campaign-heading"><h3><button class="campaign-open press" type="button" data-campaign-open="${esc(c.id)}" aria-label="${esc(c.title)}の詳細">${esc(c.title)}${ICON.chev}</button></h3>${campaignCouponActive(c) ? couponBadge(c.couponExpires) : ""}<small>${md(dates[0])}–${md(dates.at(-1))} · ${slots}商品${previews.length ? `（${previews.length}商品は公開予定）` : ''}</small></div>
+    <div class="campaign-members${slots === 4 ? ' four' : ''}" style="--members:${slots}">${members.map((it) => `<div class="campaign-member"><button class="campaign-product press" type="button" data-item="${it.id}" aria-label="${esc(it.name)}の詳細"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"></button><a class="btn yt press" href="${esc(it.youtube)}" data-count="${esc(it.youtube)}" target="_blank" rel="noopener" aria-label="${esc(it.name)}の紹介動画を見る">${ICON.play}紹介動画</a></div>`).join('')}${previews.map((m) => `<div class="campaign-member campaign-preview" aria-disabled="true" aria-label="${esc(m.name)} ${md(m.postedAt)} 公開予定"><div class="campaign-preview-image"><img src="${src(m.product.thumbnailLarge || m.product.thumbnail)}" alt="${esc(m.name)}" loading="lazy"></div><span class="btn campaign-pending">${md(m.postedAt)} 公開予定</span></div>`).join('')}</div>
   </article>`;
 }
 
@@ -1941,11 +1964,8 @@ function videoBundleCard(group) {
     <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3><a class="btn yt press" href="${esc(youtube)}" data-count="${esc(youtube)}" target="_blank" rel="noopener">${ICON.play}紹介動画を見る</a></div>
     <div class="video-bundle-members" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
       <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"><strong>${jw(it.name)}</strong></button>
-      ${it.hasCoupon ? `<div class="s-coupon"><div class="s-coupon-head">商品別クーポン${leftChip(it.couponExpires)}</div><div class="keys">${codesOf(it).map((c) => keyHTML(c, false)).join('')}</div><p class="cc-text">${esc(it.coupon)}</p></div>` : ''}
-      ${linksHTML({...it, youtube:''})}
+      ${it.hasCoupon ? couponBadge(it.couponExpires) : ''}
     </section>`).join('')}</div>
-    <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
-    ${affiliateDisclosureHTML({links:members.flatMap((it) => it.links || [])})}
   </article>`;
 }
 
@@ -2209,6 +2229,8 @@ function affiliateDisclosureHTML(it) {
 function itemSheet(it) {
   const c = it.hasCoupon ? couponMap.get(codesOf(it)[0]?.code || it.id) : null;
   const sib = (videoById[it.videoGroupId]?.items || []).filter((x) => x.id !== it.id);
+  const campaign = campaignById.get(it.campaignId);
+  const showCampaign = campaign && (!campaign.ungroupOnExpiry || live(campaign.couponExpires));
   return `
     <div class="item-detail">
     <span class="s-thumb">${it.thumbnail ? `<img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="">` : ""}</span>
@@ -2219,12 +2241,13 @@ function itemSheet(it) {
     ${c ? `<div class="s-coupon"><div class="s-coupon-head">クーポン ${esc(c.off)}${esc(c.offUnit)}${leftChip(c.expires)}</div><div class="keys">${c.codes.map((k) => keyHTML(k, c.codes.length > 1)).join("")}</div><p class="cc-text">${esc(it.coupon)}</p></div>` : ""}
     <p class="s-ad">この商品紹介にはプロモーションが含まれます。</p>
     ${linksHTML(it)}
+    ${affiliateDisclosureHTML(it)}
+    ${showCampaign ? `<button class="row pane press" type="button" data-campaign-open="${esc(campaign.id)}"><span class="rtx"><b>${esc(campaign.title)}</b><small>企画の詳細${campaignCouponActive(campaign) ? "・共通クーポン" : ""}</small></span><span class="chev">${ICON.chev}</span></button>` : ""}
     <div class="s-share" aria-label="この商品を共有">
       <button type="button" class="press" data-item-copy="${it.id}">${ICON.copy}<span>リンクをコピー</span></button>
       <button type="button" class="press" data-item-share="${it.id}">${ICON.share}<span>共有</span></button>
     </div>
     <div class="s-share-manual" hidden><label for="itemShareURL">このリンクをコピーして共有できます</label><input id="itemShareURL" type="url" readonly value="${esc(itemURL(it))}"></div>
-    ${affiliateDisclosureHTML(it)}
     ${sib.length ? `<p class="s-sub">同じ動画で紹介</p><div class="rel">${sib.map((s) => `<button type="button" class="press" data-item="${s.id}"><span class="rt">${s.thumbnail ? `<img src="${src(s.thumbnail)}" alt="">` : ""}</span><span>${jw(s.title)}</span></button>`).join("")}</div>` : ""}
     </div>
     </div>`;
@@ -2437,7 +2460,7 @@ async function shareItem(it, button) {
 
 /* ---------- タップの振り分け ---------- */
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-copy],[data-item-copy],[data-item-share],[data-item],[data-video],[data-coupon],[data-view],[data-cat],[data-close],[data-play]");
+  const el = e.target.closest("[data-copy],[data-item-copy],[data-item-share],[data-item],[data-video],[data-coupon],[data-campaign-open],[data-view],[data-cat],[data-close],[data-play]");
   if (!el) return;
   const d = el.dataset;
   if (d.itemCopy) return copyItemURL(byId[d.itemCopy]);
@@ -2446,6 +2469,12 @@ document.addEventListener("click", (e) => {
   if (d.close !== undefined) return closeSheet();
   if (d.play) { $("#player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${d.play}?autoplay=1&playsinline=1&rel=0" title="紹介動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; return; }
   if (d.item) return openItem(byId[d.item], sheet.hidden ? $(".thumb", el) : null);
+  if (d.campaignOpen) {
+    const campaign = campaignById.get(d.campaignOpen);
+    if (!campaign) return;
+    clearItemURL(); activeItem = null; document.title = pageTitle;
+    return openSheet(campaignSheet(campaign));
+  }
   if (d.video || d.coupon) {
     clearItemURL(); activeItem = null; document.title = pageTitle;
     return openSheet(d.video ? videoSheet(videoById[d.video]) : couponSheet(couponByKey[d.coupon]));

@@ -259,6 +259,8 @@ img{display:block}
 /* ---------- 商品カード ---------- */
 .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row dense; gap:10px; transition:opacity .16s}
 .grid.out{opacity:0}
+/* すき間詰め（2026-12-12）: 細い行の単位に並べ、各カードの実際の高さぶんだけ行をまたがせる。JSが動いたときだけ */
+.grid.masonry{grid-auto-rows:2px; row-gap:0; align-items:start}
 .campaign{grid-column:1 / -1; padding:18px; min-width:0; border-radius:26px}
 .campaign-heading{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:14px}
 .campaign-heading h3{font-size:17px; line-height:1.5; margin:0; overflow-wrap:anywhere}
@@ -289,6 +291,9 @@ img{display:block}
 .video-bundle-heading h3{font-size:18px; line-height:1.5; margin:0; overflow-wrap:anywhere}
 .video-bundle-heading .btn{min-height:44px; font-size:13px; padding:10px 14px}
 .video-bundle-members{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px}
+/* 3商品のまとめ枠は横3列で1段に（2026-12-12）。スマホでは列の間と文字を少し詰める */
+.video-bundle-members.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:599px){.video-bundle-members.three{column-gap:8px} .video-bundle-members.three .video-bundle-product strong{font-size:12px; line-height:1.5}}
 .video-bundle-member{min-width:0; display:flex; flex-direction:column; gap:10px}
 .video-bundle-product{border:0; padding:0; width:100%; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:10px}
 .video-bundle-product img{width:100%; max-width:140px; align-self:center; aspect-ratio:1; object-fit:contain; border-radius:16px; background:#fff}
@@ -1962,7 +1967,7 @@ function videoBundleCard(group) {
   const youtube = latest.videoGroupYoutube || latest.youtube;
   return `<article class="video-bundle pane reveal" data-video-bundle="${esc(group.videoGroup)}" aria-label="${esc(group.videoGroup)}">
     <div class="video-bundle-heading"><h3>${esc(group.videoGroup)}</h3></div>
-    <div class="video-bundle-members" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
+    <div class="video-bundle-members${members.length === 3 ? ' three' : ''}" style="--members:${members.length}">${members.map((it) => `<section class="video-bundle-member" data-group-product="${esc(it.videoGroupProduct || it.shareId)}" aria-label="${esc(it.name)}">
       <button class="video-bundle-product press" type="button" data-item="${it.id}"><img src="${src(it.thumbnailLarge || it.thumbnail)}" alt="" loading="lazy"><strong>${jw(it.name)}</strong></button>
       ${it.hasCoupon ? couponBadge(it.couponExpires) : ''}
     </section>`).join('')}</div>
@@ -2046,6 +2051,25 @@ function markImages(root) {
 }
 
 const grid = $("#grid");
+// すき間詰め（2026-12-12）: 各カードの高さを測って、何行ぶんまたぐかを決める。
+// 幅の変化・画像や文字の読み込みで高さが変わったら ResizeObserver が測り直す
+const masonryRO = "ResizeObserver" in window ? new ResizeObserver((entries) => {
+  const cs = getComputedStyle(grid);
+  // 縦のすき間は row-gap ではなく「カードの高さ＋横と同じすき間」ぶん行をまたぐことで作る（2px単位でぴったり）
+  const unit = parseFloat(cs.gridAutoRows) || 2, gap = parseFloat(cs.columnGap) || 0;
+  for (const e of entries) {
+    const el = e.target, h = el.offsetHeight;
+    if (!h) continue;
+    const span = "span " + Math.max(1, Math.ceil((h + gap) / unit));
+    if (el.style.gridRowEnd !== span) el.style.gridRowEnd = span;
+  }
+}) : null;
+function masonry(root) {
+  if (!masonryRO) return;
+  root.classList.add("masonry");
+  masonryRO.disconnect();
+  [...root.children].forEach((el) => masonryRO.observe(el));
+}
 function renderGrid(animate) {
   const list = filtered();
   const paint = () => {
@@ -2056,6 +2080,7 @@ function renderGrid(animate) {
     tweenCount($("#itemCount"), list.length);
     markImages(grid);
     observe(grid);
+    masonry(grid);
   };
   if (animate && !reduce && grid.children.length) { grid.classList.add("out"); setTimeout(paint, 160); } else paint();
 }
